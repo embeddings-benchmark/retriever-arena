@@ -70,7 +70,7 @@ def test_official_scores_across_revisions():
         for revision, score in revisions:
             folder = Path(tmp) / "results" / meta.model_name_as_path() / revision
             folder.mkdir(parents=True)
-            (folder / "model_meta.json").write_text(json.dumps({"name": meta.name, "revision": revision}))
+            (folder / "model_meta.json").write_text(json.dumps({**meta.to_dict(), "revision": revision}))
             TaskResult(
                 task_name="NFCorpus",
                 dataset_revision="x",

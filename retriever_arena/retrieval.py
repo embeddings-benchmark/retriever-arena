@@ -130,7 +130,8 @@ def predict(
             encode_kwargs={"batch_size": batch_size},
             show_progress_bar=False,
         )
-        (Path(temporary) / path.name).replace(path)
+        (written,) = Path(temporary).rglob(path.name)  # newer mteb versions write it under <model>/<revision>/
+        written.replace(path)
     gc.collect()
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
