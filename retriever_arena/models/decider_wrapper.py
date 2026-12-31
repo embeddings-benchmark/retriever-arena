@@ -25,7 +25,7 @@ class DeciderModel:
             from decider.infer import Decider
         except ImportError as e:
             raise ImportError(
-                f"{self.model} needs the `decider` extra: pip install 'mteb-gym[decider] @ git+https://github.com/embeddings-benchmark/MTEB-gym.git' ({e})"
+                f"{self.model} needs the `decider` extra: pip install 'retriever-arena[decider] @ git+https://github.com/embeddings-benchmark/retriever-arena.git' ({e})"
             ) from e
         self._net = Decider(fetch_folder(self.model, self.revision))
 

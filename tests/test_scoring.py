@@ -5,9 +5,9 @@ import math
 import numpy as np
 import pytest
 
-from mteb_gym.judge import Verdict
-from mteb_gym.rank import BASE, SCALE, _bradley_terry, format_leaderboard, ndcg_per_query, rate, rate_pointwise
-from mteb_gym.retrieval import Ranked
+from retriever_arena.judge import Verdict
+from retriever_arena.rank import BASE, SCALE, _bradley_terry, format_leaderboard, ndcg_per_query, rate, rate_pointwise
+from retriever_arena.retrieval import Ranked
 
 
 def lists(model_docs):

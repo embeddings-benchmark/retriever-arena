@@ -1,6 +1,6 @@
 """Shared test doubles and data."""
 
-from mteb_gym.retrieval import Ranked
+from retriever_arena.retrieval import Ranked
 
 
 def make_corpus(n=40):

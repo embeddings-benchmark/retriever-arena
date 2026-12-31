@@ -4,9 +4,9 @@ import types
 
 import pytest
 
-from mteb_gym import cli
-from mteb_gym.llm import MockLLM
-from mteb_gym.models.jev_wrapper import JevServer as DecisionModel
+from retriever_arena import cli
+from retriever_arena.llm import MockLLM
+from retriever_arena.models.jev_wrapper import JevServer as DecisionModel
 
 
 @pytest.fixture
@@ -49,7 +49,7 @@ def test_run_passes_its_arguments(run_call, capsys):
 
 
 def test_a_judge_whose_repo_is_a_decision_model_is_one(run_call, monkeypatch):
-    monkeypatch.setattr("mteb_gym.llm.repo_files", lambda name: {"judge_config.json"})
+    monkeypatch.setattr("retriever_arena.llm.repo_files", lambda name: {"judge_config.json"})
     cli.main("run --corpus d --models a --judge j --judge-url http://x".split())
     assert isinstance(run_call["judge"], DecisionModel) and run_call["judge"].base_url == "http://x"
 
@@ -57,7 +57,7 @@ def test_a_judge_whose_repo_is_a_decision_model_is_one(run_call, monkeypatch):
 def test_each_endpoint_can_use_its_own_key_variable(run_call, monkeypatch):
     monkeypatch.setenv("JUDGE_KEY", "judge-secret")
     monkeypatch.setenv("GEN_KEY", "generator-secret")
-    monkeypatch.setattr("mteb_gym.llm.repo_files", lambda name: {"judge_config.json"} if name == "j" else None)
+    monkeypatch.setattr("retriever_arena.llm.repo_files", lambda name: {"judge_config.json"} if name == "j" else None)
     cli.main(
         "run --corpus d --models a --judge j --judge-url http://j --judge-key-env JUDGE_KEY "
         "--generator g --generator-url http://g/v1 --generator-key-env GEN_KEY".split()
@@ -67,7 +67,7 @@ def test_each_endpoint_can_use_its_own_key_variable(run_call, monkeypatch):
 
 
 def test_no_progress_turns_the_bars_off(monkeypatch, tmp_path):
-    from mteb_gym import cli
+    from retriever_arena import cli
 
     seen = {}
     monkeypatch.setattr(cli, "predict", lambda corpus, model, **kw: seen.update(kw) or tmp_path)

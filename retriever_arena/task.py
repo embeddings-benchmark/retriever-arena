@@ -1,6 +1,6 @@
 """
-The gym hands mteb a retrieval task and lets mteb run every model on it. The
-task is the corpus plus the gym's queries; the qrels are each synthetic query's
+The arena hands mteb a retrieval task and lets mteb run every model on it. The
+task is the corpus plus the arena's queries; the qrels are each synthetic query's
 seed documents (a diagnostic, not a label) or, for the task's own queries, its
 own labels.
 """
@@ -40,7 +40,7 @@ def build(corpus: Corpus, queries: list[Query] | None, texts: dict[str, str]) ->
             raise ValueError(f"{corpus.name} has no labels of its own")
         qrels = {q: corpus.qrels[q] for q in texts}
     else:
-        # mteb drops a query without a labelled document; the gym uses no labels, so a query
+        # mteb drops a query without a labelled document; the arena uses no labels, so a query
         # without seed documents (your own queries) gets a placeholder that only satisfies mteb
         placeholder = next(iter(corpus.docs))
         qrels = {q.qid: {d: 1 for d in q.seed_doc_ids} or {placeholder: 1} for q in queries}
@@ -69,6 +69,6 @@ def build(corpus: Corpus, queries: list[Query] | None, texts: dict[str, str]) ->
 
     task_type = cast(
         type[AbsTaskRetrieval],
-        type("GymTask", (AbsTaskRetrieval,), {"metadata": corpus.metadata, "load_data": load_data}),
+        type("ArenaTask", (AbsTaskRetrieval,), {"metadata": corpus.metadata, "load_data": load_data}),
     )
     return task_type()

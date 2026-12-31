@@ -1,7 +1,7 @@
 """Clients: LLM for any OpenAI-compatible /chat/completions endpoint, MockLLM for tests and dry runs. Answers are requested as JSON in the prompt and read from the text, so a model
 may reason before it answers. Sampling is the model's own unless the client is built with a temperature.
 
-An explicit base_url never receives OPENAI_API_KEY: pass api_key, or set MTEB_GYM_API_KEY."""
+An explicit base_url never receives OPENAI_API_KEY: pass api_key, or set RETRIEVER_ARENA_API_KEY."""
 
 from __future__ import annotations
 
@@ -76,7 +76,7 @@ class LLM:
         extra_body: dict[str, Any] | None = None,
         timeout: float = 120.0,
     ):
-        key = api_key or (os.environ.get("MTEB_GYM_API_KEY") if base_url else os.environ.get("OPENAI_API_KEY"))
+        key = api_key or (os.environ.get("RETRIEVER_ARENA_API_KEY") if base_url else os.environ.get("OPENAI_API_KEY"))
         if base_url is None and key is None and not os.environ.get("OPENAI_BASE_URL"):
             raise ValueError(
                 f"LLM({model!r}): no API key and no base_url. Set OPENAI_API_KEY for OpenAI, pass base_url "

@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from mteb_gym import Result, load_results, results
-from mteb_gym.judge import Grade, Verdict
-from mteb_gym.rank import rate
-from mteb_gym.results import grade_diagnostics
+from retriever_arena import Result, load_results, results
+from retriever_arena.judge import Grade, Verdict
+from retriever_arena.rank import rate
+from retriever_arena.results import grade_diagnostics
 
 
 def test_record():
@@ -95,7 +95,7 @@ def test_only_record_files_in_the_results_layout_are_loaded(tmp_path):
 
 
 def test_a_query_that_is_itself_a_document_is_dropped_only_with_the_flag(tmp_path):
-    from mteb_gym import retrieval
+    from retriever_arena import retrieval
 
     path = tmp_path / "t_predictions.json"
     path.write_text(json.dumps({"default": {"test": {"q0": {"q0": 2.0, "d1": 1.0}}}}))
@@ -106,7 +106,7 @@ def test_a_query_that_is_itself_a_document_is_dropped_only_with_the_flag(tmp_pat
 def test_predictions_on_disk_are_not_computed_again(tmp_path, monkeypatch):
     import mteb
 
-    from mteb_gym import retrieval
+    from retriever_arena import retrieval
 
     (tmp_path / "t_predictions.json").write_text("{}")
     monkeypatch.setattr(mteb, "evaluate", lambda *a, **k: pytest.fail("should not run"))
@@ -139,7 +139,7 @@ def _encoder(max_seq_length=32768):
 
 
 def test_by_default_a_model_runs_as_mteb_loads_it(tmp_path, monkeypatch):
-    from mteb_gym import retrieval
+    from retriever_arena import retrieval
 
     model = _encoder()
     ran = _patched(monkeypatch, tmp_path, model)
@@ -149,7 +149,7 @@ def test_by_default_a_model_runs_as_mteb_loads_it(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize(("own", "cap", "after"), [(32768, 8192, 8192), (512, 8192, 512), (8192, 8192, 8192)])
 def test_the_cap_only_lowers_a_length(tmp_path, monkeypatch, own, cap, after):
-    from mteb_gym import retrieval
+    from retriever_arena import retrieval
 
     model = _encoder(own)
     _patched(monkeypatch, tmp_path, model)
@@ -158,7 +158,7 @@ def test_the_cap_only_lowers_a_length(tmp_path, monkeypatch, own, cap, after):
 
 
 def test_the_cap_leaves_a_static_model_and_one_without_a_length(tmp_path, monkeypatch):
-    from mteb_gym import retrieval
+    from retriever_arena import retrieval
 
     class StaticEmbedding:
         max_seq_length = 1000000
@@ -175,7 +175,7 @@ def test_the_cap_leaves_a_static_model_and_one_without_a_length(tmp_path, monkey
 def test_the_embedding_cache_wraps_a_model_at_its_own_folder(tmp_path, monkeypatch):
     from mteb.models.cache_wrappers import CachedEmbeddingWrapper
 
-    from mteb_gym import retrieval
+    from retriever_arena import retrieval
 
     ran = _patched(monkeypatch, tmp_path, _encoder())
     retrieval.predict("org/my model", _Task, tmp_path / "p", embedding_cache=tmp_path / "vectors")
@@ -183,7 +183,7 @@ def test_the_embedding_cache_wraps_a_model_at_its_own_folder(tmp_path, monkeypat
 
 
 def test_models_without_one_vector_per_text_skip_the_embedding_cache(tmp_path, monkeypatch):
-    from mteb_gym import retrieval
+    from retriever_arena import retrieval
 
     class StaticEmbedding:
         pass
@@ -201,7 +201,7 @@ def test_models_without_one_vector_per_text_skip_the_embedding_cache(tmp_path, m
 
 
 def test_vectors_of_one_cap_are_kept_apart_from_another(tmp_path, monkeypatch):
-    from mteb_gym import retrieval
+    from retriever_arena import retrieval
 
     folder = {}
     for cap in (None, 8192, 512):
@@ -219,7 +219,7 @@ def test_the_cache_reopens_its_own_vectors(tmp_path):
     import numpy as np
     from mteb.models.cache_wrappers.cache_backends.numpy_cache import NumpyCache
 
-    from mteb_gym import retrieval
+    from retriever_arena import retrieval
 
     model = types.SimpleNamespace(encode=lambda *a, **k: None)
     backend = retrieval._cached(model, tmp_path).cache_backend
@@ -243,7 +243,7 @@ def _commit_record(work, task, name):
 
 
 def test_without_a_path_the_results_repository_is_fetched_into_the_cache(tmp_path, monkeypatch):
-    monkeypatch.setenv("MTEB_GYM_CACHE", str(tmp_path / "cache"))
+    monkeypatch.setenv("RETRIEVER_ARENA_CACHE", str(tmp_path / "cache"))
     work, remote = tmp_path / "work", str(tmp_path / "remote.git")
     subprocess.run(["git", "init", "-q", "-b", "main", str(work)], check=True)
     _commit_record(work, "t", "one")

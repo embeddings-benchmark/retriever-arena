@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from mteb_gym.queries import Query, QueryGenerator, extract_json
+from retriever_arena.queries import Query, QueryGenerator, extract_json
 
 
 class Answers:

@@ -2,14 +2,14 @@ import tempfile
 import types
 from pathlib import Path
 
-from mteb_gym.llm import MockLLM
-from mteb_gym.queries import QueryGenerator, extract_json
-from mteb_gym.run import resolve_queries
+from retriever_arena.llm import MockLLM
+from retriever_arena.queries import QueryGenerator, extract_json
+from retriever_arena.run import resolve_queries
 from tests.helpers import make_corpus
 
 
 def test_extract_json():
-    from mteb_gym.judge import _parse
+    from retriever_arena.judge import _parse
 
     for said, want in [("A", "A"), ("a", "A"), ("Tie", "tie"), ("B.", "B"), ("System A", "A")]:
         assert _parse(f'{{"reasoning": "r", "winner": "{said}"}}')[::2] == (want, True)

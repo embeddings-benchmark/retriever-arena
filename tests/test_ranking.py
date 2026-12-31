@@ -5,8 +5,8 @@ import json
 import numpy as np
 import pytest
 
-from mteb_gym import run
-from mteb_gym.retrieval import Ranked
+from retriever_arena import run
+from retriever_arena.retrieval import Ranked
 
 GOOD, OK, BAD = "mteb/baseline-bm25s", "sentence-transformers/all-MiniLM-L6-v2", "BAAI/bge-small-en-v1.5"
 GRADE = {"great": 5.0, "fine": 2.0, "useless": 0.0}
@@ -22,8 +22,8 @@ def retrieved(monkeypatch):
         word = WORD[path]
         return [Ranked(q, t, [f"{word} {q}"], [f"{word} {q}"]) for q, t in texts.items()]
 
-    monkeypatch.setattr("mteb_gym.retrieval.predict", lambda model, task, folder, **kw: model)
-    monkeypatch.setattr("mteb_gym.retrieval.top_k", top_k)
+    monkeypatch.setattr("retriever_arena.retrieval.predict", lambda model, task, folder, **kw: model)
+    monkeypatch.setattr("retriever_arena.retrieval.top_k", top_k)
 
 
 def docs(tmp_path):
@@ -116,7 +116,7 @@ def test_a_run_stops_if_every_model_retrieved_the_same_lists(tmp_path, retrieved
     def same_list(path, corpus, texts, k):
         return [Ranked(q, t, [f"great {q}"], [f"great {q}"]) for q, t in texts.items()]
 
-    monkeypatch.setattr("mteb_gym.retrieval.top_k", same_list)
+    monkeypatch.setattr("retriever_arena.retrieval.top_k", same_list)
     with pytest.raises(RuntimeError, match="identical"):
         run(
             docs(tmp_path),

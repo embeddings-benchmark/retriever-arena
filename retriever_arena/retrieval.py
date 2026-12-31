@@ -1,4 +1,4 @@
-"""Retrieval is mteb.evaluate on the gym task; the gym only reads mteb's prediction file."""
+"""Retrieval is mteb.evaluate on the arena task; the arena only reads mteb's prediction file."""
 
 from __future__ import annotations
 

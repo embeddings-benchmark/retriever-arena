@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from mteb_gym.cache import texts_hash
+from retriever_arena.cache import texts_hash
 
 
 def test_submit_prepares_a_commit(monkeypatch):
@@ -13,8 +13,8 @@ def test_submit_prepares_a_commit(monkeypatch):
     files are not all in the cache is refused."""
     import subprocess
 
-    from mteb_gym import submit
-    from mteb_gym.cache import cache_files
+    from retriever_arena import submit
+    from retriever_arena.cache import cache_files
 
     for k, v in {
         "GIT_AUTHOR_NAME": "t",
@@ -91,7 +91,7 @@ def test_submit_prepares_a_commit(monkeypatch):
 def test_a_record_already_in_the_repository_is_not_submitted_again(tmp_path, monkeypatch):
     import subprocess
 
-    from mteb_gym import submit
+    from retriever_arena import submit
 
     for k, v in {
         "GIT_AUTHOR_NAME": "t",
@@ -119,7 +119,7 @@ def test_a_record_already_in_the_repository_is_not_submitted_again(tmp_path, mon
 def test_a_published_record_is_not_overwritten(tmp_path, monkeypatch):
     import subprocess
 
-    from mteb_gym import submit
+    from retriever_arena import submit
 
     for k, v in {
         "GIT_AUTHOR_NAME": "t",
@@ -145,7 +145,7 @@ def test_a_published_record_is_not_overwritten(tmp_path, monkeypatch):
 
 
 def test_a_query_file_holding_other_queries_is_refused(tmp_path):
-    from mteb_gym.submit import _check_query_file
+    from retriever_arena.submit import _check_query_file
 
     path = tmp_path / "queries.json"
     path.write_text(json.dumps({"queries": [{"qid": "q0", "text": "new query"}]}))

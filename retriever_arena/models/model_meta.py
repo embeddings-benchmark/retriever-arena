@@ -12,7 +12,7 @@ from packaging.version import InvalidVersion, Version
 
 from .models_protocols import DecisionClient
 
-INSTALL = "git+https://github.com/embeddings-benchmark/MTEB-gym.git"
+INSTALL = "git+https://github.com/embeddings-benchmark/retriever-arena.git"
 
 
 @dataclass(frozen=True)
@@ -24,7 +24,7 @@ class ModelMeta:
         revision: The commit that was tested. None where the model's server cannot be told one.
         loader: Returns the client: `loader(name, revision=..., url=..., api_key=..., reference=..., **loader_kwargs)`.
         loader_kwargs: Further arguments for the loader.
-        extra_requirements_groups: The extras of mteb-gym it needs to run in this process.
+        extra_requirements_groups: The extras of retriever-arena it needs to run in this process.
         reference: The model card, which says how to serve the model.
     """
 
@@ -53,7 +53,7 @@ class ModelMeta:
             groups = ",".join(self.extra_requirements_groups)
             raise ImportError(
                 f"Model {self.name} is missing required dependencies: {', '.join(missing)}.\n"
-                f'You can install it with `pip install "mteb-gym[{groups}] @ {INSTALL}"`.'
+                f'You can install it with `pip install "retriever-arena[{groups}] @ {INSTALL}"`.'
             )
 
     @staticmethod
@@ -62,7 +62,7 @@ class ModelMeta:
         if not groups:
             return []
         try:
-            specs = requires("mteb-gym") or []
+            specs = requires("retriever-arena") or []
         except PackageNotFoundError:  # run from a source folder: nothing to check against
             return []
         missing = []

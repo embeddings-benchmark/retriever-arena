@@ -3,8 +3,8 @@ import math
 
 import pytest
 
-import mteb_gym as gym
-from mteb_gym.benchmarks import Benchmark
+import retriever_arena as arena
+from retriever_arena.benchmarks import Benchmark
 
 BENCH = Benchmark(
     name="Test(v1)",
@@ -43,19 +43,23 @@ def write(tmp_path, records):
         path = tmp_path / rec["task_name"] / f"{rec['task_name']}__judge__{i}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(rec))
-    return gym.load_results(tmp_path)
+    return arena.load_results(tmp_path)
 
 
 def test_the_benchmarks_are_registered():
-    names = [b.name for b in gym.get_benchmarks()]
-    assert names == ["Gym(eng, v1)", "Gym(eng, v1, pairwise)", "Gym(eng, v1, original queries)"]
-    main = gym.get_benchmark("Gym(eng, v1)")
+    names = [b.name for b in arena.get_benchmarks()]
+    assert names == [
+        "RetrieverArena(eng, v1)",
+        "RetrieverArena(eng, v1, pairwise)",
+        "RetrieverArena(eng, v1, original queries)",
+    ]
+    main = arena.get_benchmark("RetrieverArena(eng, v1)")
     assert len(main) == 28 and list(main) == list(main.tasks)
     assert main.query_source == "synthetic" and main.judging == "pointwise"
-    assert gym.get_benchmark("Gym(eng, v1, pairwise)").judging == "pairwise"
-    assert gym.get_benchmark("Gym(eng, v1, original queries)").generator is None
-    with pytest.raises(KeyError, match="Did you mean: Gym"):
-        gym.get_benchmark("Gym(eng,v1)")
+    assert arena.get_benchmark("RetrieverArena(eng, v1, pairwise)").judging == "pairwise"
+    assert arena.get_benchmark("RetrieverArena(eng, v1, original queries)").generator is None
+    with pytest.raises(KeyError, match="Did you mean: RetrieverArena"):
+        arena.get_benchmark("RetrieverArena(eng,v1)")
 
 
 @pytest.mark.parametrize(

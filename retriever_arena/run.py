@@ -396,7 +396,7 @@ def run(
             .jsonl with id and text, a .txt with one query per line, or a list of strings.
         task_instruction: Optional sentence describing the retrieval task, given to the generator and the judge. Without it
             the generator writes natural queries and the judge grades plain relevance. Recommended.
-            mteb_gym.TASK_INSTRUCTIONS has one for each of a set of MTEB tasks.
+            retriever_arena.TASK_INSTRUCTIONS has one for each of a set of MTEB tasks.
         n_queries: Queries to generate.
         top_k: Documents judged per query.
         doc_chars: Characters of each document shown to the generator and the judge. Defaults to 16000, with a pairwise
@@ -407,8 +407,8 @@ def run(
         seed: Seed for document sampling and the bootstrap.
         filter_queries: Add an LLM quality filter and deduplication of generated queries.
         output_folder: Where the record is written, as <task>/<record>.json: the results repository's layout.
-        cache_folder: Where queries, predictions, grades and verdicts are cached. Defaults to $MTEB_GYM_CACHE,
-            else ~/.cache/mteb_gym.
+        cache_folder: Where queries, predictions, grades and verdicts are cached. Defaults to $RETRIEVER_ARENA_CACHE,
+            else ~/.cache/retriever_arena.
         embedding_cache: A folder for mteb's embedding cache, so each corpus is encoded once per model. It only reuses
             vectors, so it changes no query set, prediction folder or record.
         max_seq_length: Cap the length of a SentenceTransformer that allows more; a static model and any other model are
@@ -461,7 +461,7 @@ def run(
     import mteb
 
     revisions = {m: mteb.get_model_meta(m).revision for m in models}  # mteb's pins: part of every cache identity
-    gym_task = task_mod.build(corp, qs, texts)
+    arena_task = task_mod.build(corp, qs, texts)
     labels = task_mod.labels(corp, qs, texts)  # None for your own queries
     ranked: dict[str, list[Ranked]] = {}
     ndcg: dict[str, float] = {}  # the baseline that needs no judge: nDCG@10 against the labels
@@ -471,7 +471,7 @@ def run(
             folder = prediction_folder(cache, corp.name, m, revisions[m], query_set, max_seq_length)
             pred = retrieval.predict(
                 m,
-                gym_task,
+                arena_task,
                 folder,
                 batch_size=batch_size,
                 embedding_cache=embedding_cache,

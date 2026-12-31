@@ -1569,8 +1569,8 @@ pylate = [
 ]
 
 [[package]]
-name = "mteb-gym"
-version = "0.3.0"
+name = "retriever-arena"
+version = "0.4.0"
 source = { editable = "." }
 dependencies = [
     { name = "accelerate" },

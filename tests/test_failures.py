@@ -5,11 +5,18 @@ import types
 
 import pytest
 
-from mteb_gym.cache import judge_pair_cached, judge_pool_cached
-from mteb_gym.judge import PairwiseJudge, PointwiseJudge, Verdict
-from mteb_gym.queries import Query, QueryGenerator
-from mteb_gym.retrieval import Ranked
-from mteb_gym.run import _cached_queries, _check_coverage, _check_judging, _judge_pointwise, _Judging, resolve_queries
+from retriever_arena.cache import judge_pair_cached, judge_pool_cached
+from retriever_arena.judge import PairwiseJudge, PointwiseJudge, Verdict
+from retriever_arena.queries import Query, QueryGenerator
+from retriever_arena.retrieval import Ranked
+from retriever_arena.run import (
+    _cached_queries,
+    _check_coverage,
+    _check_judging,
+    _judge_pointwise,
+    _Judging,
+    resolve_queries,
+)
 
 
 class Counting:

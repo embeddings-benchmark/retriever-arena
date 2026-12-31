@@ -41,7 +41,7 @@ def _version(name: str) -> str | None:
 
 
 def git_revision() -> str | None:
-    """The gym's commit when it runs from a git checkout. An installed package has none: the folder above it may be
+    """The arena's commit when it runs from a git checkout. An installed package has none: the folder above it may be
     the user's own repository."""
     root = Path(__file__).resolve().parents[1]
     if not (root / ".git").exists():
@@ -126,8 +126,8 @@ def build_record(
         "corpus_id": corpus.id,
         "dataset": {"path": dataset.get("path"), "revision": dataset.get("revision")},
         "mteb_version": _version("mteb"),
-        "gym_version": _version("mteb-gym"),
-        "gym_revision": git_revision(),
+        "arena_version": _version("retriever-arena"),
+        "arena_revision": git_revision(),
         "evaluation_time": float(evaluation_time),
         "config": experiment,
         "llms": llms,  # what the judge and generator actually ran with; informational, not identity

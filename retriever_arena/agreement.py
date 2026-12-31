@@ -1,5 +1,5 @@
 """
-Agreement between a gym ranking and the official MTEB ranking on the same task
+Agreement between an arena ranking and the official MTEB ranking on the same task
 (used by Result.agreement). Official scores come from the MTEB results repository
 through mteb's result cache; models without one are skipped or, with
 evaluate_missing=True, evaluated by mteb on the real task and stored in that cache.
@@ -84,15 +84,15 @@ def _tau_ap(g: npt.NDArray[np.float64], t: npt.NDArray[np.float64]) -> float | N
 
 
 def correlate(
-    gym_ratings: dict[str, float], ground_truth: dict[str, float], bootstrap: int = 1000, seed: int = 0
+    arena_ratings: dict[str, float], ground_truth: dict[str, float], bootstrap: int = 1000, seed: int = 0
 ) -> dict[str, Any]:
     """Rank agreement over the models present in both dicts."""
     from scipy.stats import kendalltau, spearmanr
 
-    shared = [m for m in gym_ratings if m in ground_truth]
+    shared = [m for m in arena_ratings if m in ground_truth]
     if len(shared) < 3:
         return {"error": f"need >=3 shared models, have {len(shared)}", "shared": shared}
-    g = np.array([gym_ratings[m] for m in shared])
+    g = np.array([arena_ratings[m] for m in shared])
     t = np.array([ground_truth[m] for m in shared])
     rho, p_rho = spearmanr(g, t)
     tau, p_tau = kendalltau(g, t)
@@ -126,6 +126,6 @@ def correlate(
         "spearman_top10": top10,
         "kendall_ap": _tau_ap(g, t),
         "spearman_ci95": ci,
-        "gym_ranking": sorted(shared, key=lambda m: -gym_ratings[m]),
+        "arena_ranking": sorted(shared, key=lambda m: -arena_ratings[m]),
         "truth_ranking": sorted(shared, key=lambda m: -ground_truth[m]),
     }

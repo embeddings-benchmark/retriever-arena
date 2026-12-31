@@ -18,7 +18,7 @@ jobs:
         run: test "${GITHUB_REF_NAME#v}" = "$(uv version --short)"
       - run: uv build
       - name: Check the built wheel installs and imports
-        run: uv run --isolated --no-project --with dist/*.whl python -c "import mteb_gym; print(mteb_gym.__version__)"
+        run: uv run --isolated --no-project --with dist/*.whl python -c "import retriever_arena; print(retriever_arena.__version__)"
       - uses: actions/upload-artifact@v4
         with:
           name: dist

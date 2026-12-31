@@ -5,12 +5,12 @@ import types
 
 import pytest
 
-from mteb_gym import corpus as corpus_mod
-from mteb_gym import task as task_mod
-from mteb_gym.cache import grades_key, model_id, sha, verdict_key
-from mteb_gym.queries import Query, QueryGenerator
-from mteb_gym.results import git_revision
-from mteb_gym.run import own_queries, resolve_queries, sample_queries
+from retriever_arena import corpus as corpus_mod
+from retriever_arena import task as task_mod
+from retriever_arena.cache import grades_key, model_id, sha, verdict_key
+from retriever_arena.queries import Query, QueryGenerator
+from retriever_arena.results import git_revision
+from retriever_arena.run import own_queries, resolve_queries, sample_queries
 
 BASE_VERDICT = dict(
     judge_id="j", system="s", top_k=10, doc_chars=2000, query_set="qs", a="a", rev_a="1", b="b", rev_b="2"
@@ -74,10 +74,10 @@ def test_an_installed_package_reports_no_commit_of_its_own(tmp_path, monkeypatch
     """Installed in a project's venv, the package sits inside the project's git repository."""
     import subprocess
 
-    from mteb_gym import results
+    from retriever_arena import results
 
     repo = tmp_path / "project"
-    module = repo / "venv" / "site-packages" / "mteb_gym" / "results.py"
+    module = repo / "venv" / "site-packages" / "retriever_arena" / "results.py"
     module.parent.mkdir(parents=True)
     module.write_text("")
     subprocess.run(["git", "init", "--quiet", str(repo)], check=True)
@@ -93,9 +93,9 @@ def test_an_installed_package_reports_no_commit_of_its_own(tmp_path, monkeypatch
 def test_a_checkout_reports_its_commit(tmp_path, monkeypatch):
     import subprocess
 
-    from mteb_gym import results
+    from retriever_arena import results
 
-    module = tmp_path / "mteb_gym" / "results.py"
+    module = tmp_path / "retriever_arena" / "results.py"
     module.parent.mkdir()
     module.write_text("")
     subprocess.run(["git", "init", "--quiet", str(tmp_path)], check=True)
@@ -142,7 +142,7 @@ def test_a_generated_sets_id_depends_on_how_it_was_made(tmp_path):
 
 def test_a_changed_prompt_is_a_new_query_set(tmp_path, monkeypatch):
     base = _set_id(tmp_path)
-    monkeypatch.setattr("mteb_gym.queries._FILTER_BODY", "another prompt")
+    monkeypatch.setattr("retriever_arena.queries._FILTER_BODY", "another prompt")
     filter_changed = _set_id(tmp_path)
     assert len({base, filter_changed, _set_id(tmp_path, doc_chars=1)}) == 3
 
@@ -204,7 +204,7 @@ def test_a_multilingual_task_runs_on_its_english_subset(monkeypatch):
     import mteb
     from datasets import Dataset
 
-    from mteb_gym import corpus as corpus_mod
+    from retriever_arena import corpus as corpus_mod
 
     split = {
         "corpus": Dataset.from_dict({"id": ["d1", "d2"], "title": ["", ""], "text": ["one", "two"]}),
