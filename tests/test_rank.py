@@ -1,6 +1,6 @@
-from mteb_gym.judge import Verdict
-from mteb_gym.rank import format_leaderboard, rate, rate_pointwise
-from mteb_gym.retrieval import Ranked
+from retriever_arena.judge import Verdict
+from retriever_arena.rank import format_leaderboard, rate, rate_pointwise
+from retriever_arena.retrieval import Ranked
 
 
 def test_failed_comparisons_are_left_out():
@@ -39,7 +39,7 @@ def test_rank():
 
 
 def test_rate_pointwise():
-    from mteb_gym.rank import ndcg_per_query
+    from retriever_arena.rank import ndcg_per_query
 
     assert ndcg_per_query(["d1", "d2"], {"d1": 5, "d2": 0}, [5, 0], k=2) == 1.0
     assert ndcg_per_query(["d2", "d1"], {"d1": 5, "d2": 0}, [5, 0], k=2) < 1.0

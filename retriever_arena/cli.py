@@ -1,4 +1,4 @@
-"""The `mteb-gym` command."""
+"""The `retriever-arena` command."""
 
 from __future__ import annotations
 
@@ -57,7 +57,7 @@ def _corpus_and_queries(ap: argparse.ArgumentParser) -> None:
         "--cache-folder",
         type=str,
         default=None,
-        help="queries, predictions and judgments (default: $MTEB_GYM_CACHE, else ~/.cache/mteb_gym)",
+        help="queries, predictions and judgments (default: $RETRIEVER_ARENA_CACHE, else ~/.cache/retriever_arena)",
     )
     ap.add_argument(
         "--embedding-cache", type=str, default=None, help="folder for mteb's embedding cache, to encode a corpus once"
@@ -132,7 +132,7 @@ def _add_predict_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser]
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(
-        prog="mteb-gym", description="Rank embedding models on a corpus, without relevance labels."
+        prog="retriever-arena", description="Rank embedding models on a corpus, without relevance labels."
     )
     sub = ap.add_subparsers(dest="command", required=True)
 

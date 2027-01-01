@@ -41,8 +41,8 @@ def get_leaderboard_app(results: str | None = None) -> gr.Blocks:
             gr.update(value=agreement, visible=agreement is not None),
         )
 
-    with gr.Blocks(title="MTEB Gym Leaderboard") as app:
-        gr.Markdown("# MTEB Gym Leaderboard")
+    with gr.Blocks(title="Retriever Arena Leaderboard") as app:
+        gr.Markdown("# Retriever Arena Leaderboard")
         selector, description = _make_selector()
         with gr.Tab("Summary"):
             summary = gr.Dataframe(interactive=False)

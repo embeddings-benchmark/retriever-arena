@@ -21,8 +21,8 @@ from .results import load_results
 
 logger = logging.getLogger(__name__)
 
-RESULTS_REPOSITORY = "https://github.com/embeddings-benchmark/gym-results"
-DATASET = "mteb/gym-runs"
+RESULTS_REPOSITORY = "https://github.com/embeddings-benchmark/retriever-arena-results"
+DATASET = "mteb/retriever-arena-runs"
 
 
 def _git(*args: str, cwd: Path) -> str:
@@ -56,7 +56,7 @@ def submit(
         and the pull request URLs when opened.
     """
     cache = resolve_cache_folder(cache_folder)
-    clone = cache / "remote" / "gym-results"
+    clone = cache / "remote" / "retriever-arena-results"
     if clone.exists():
         _git("remote", "set-url", "origin", repository, cwd=clone)
         _git("fetch", "--quiet", "origin", cwd=clone)

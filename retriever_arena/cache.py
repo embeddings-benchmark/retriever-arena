@@ -1,5 +1,5 @@
 """
-Every stage a run can reuse (default ~/.cache/mteb_gym, or $MTEB_GYM_CACHE), laid out like the dataset its files are
+Every stage a run can reuse (default ~/.cache/retriever_arena, or $RETRIEVER_ARENA_CACHE), laid out like the dataset its files are
 published to.
 
     <cache_folder>/queries/<task>/<query set>.json                       generated queries and their generator
@@ -38,8 +38,8 @@ def sha(*parts: object) -> str:
 
 
 def default_cache_folder() -> Path:
-    """$MTEB_GYM_CACHE, else ~/.cache/mteb_gym."""
-    return Path(os.environ.get("MTEB_GYM_CACHE") or Path.home() / ".cache" / "mteb_gym").expanduser()
+    """$RETRIEVER_ARENA_CACHE, else ~/.cache/retriever_arena."""
+    return Path(os.environ.get("RETRIEVER_ARENA_CACHE") or Path.home() / ".cache" / "retriever_arena").expanduser()
 
 
 def resolve_cache_folder(cache_folder: str | Path | None) -> Path:

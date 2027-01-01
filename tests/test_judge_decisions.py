@@ -5,9 +5,9 @@ import json
 import httpx2
 import pytest
 
-from mteb_gym.judge import PairwiseJudge, PointwiseJudge, _cut, grade_state
-from mteb_gym.llm import InputTooLong
-from mteb_gym.retrieval import Ranked
+from retriever_arena.judge import PairwiseJudge, PointwiseJudge, _cut, grade_state
+from retriever_arena.llm import InputTooLong
+from retriever_arena.retrieval import Ranked
 
 
 class Answering:

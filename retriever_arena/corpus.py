@@ -63,7 +63,7 @@ def _load_task(name: str) -> Corpus:
         filled = ["en"]
     if len(filled) > 1:
         raise ValueError(
-            f"{name} has several subsets ({', '.join(sorted(filled))}); the gym runs on one corpus at a time"
+            f"{name} has several subsets ({', '.join(sorted(filled))}); the arena runs on one corpus at a time"
         )
     subset = filled[0]
     split = "test" if "test" in subsets[subset] else next(iter(subsets[subset]))

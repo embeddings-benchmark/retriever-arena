@@ -6,17 +6,17 @@ from pathlib import Path
 
 import pytest
 
-from mteb_gym import cache_files, load_results
-from mteb_gym.llm import MockLLM
+from retriever_arena import cache_files, load_results
+from retriever_arena.llm import MockLLM
 from tests.helpers import Deciding, make_corpus
 
 
 def test_original_queries_are_sampled_and_self_matches_dropped():
     """The dataset's own queries obey n_queries, and a query that is itself a document is
     dropped from its own results where mteb's flag says so."""
-    from mteb_gym.corpus import Corpus
-    from mteb_gym.retrieval import top_k
-    from mteb_gym.run import sample_queries
+    from retriever_arena.corpus import Corpus
+    from retriever_arena.retrieval import top_k
+    from retriever_arena.run import sample_queries
 
     queries = {f"q{i}": f"query {i}" for i in range(10)}
     assert sample_queries(queries, 20, 0) == queries  # fewer than asked for: all of them
@@ -36,7 +36,7 @@ def test_original_queries_are_sampled_and_self_matches_dropped():
 
 def test_end_to_end_local_corpus():
     mteb = __import__("mteb")
-    from mteb_gym import run
+    from retriever_arena import run
 
     calls = {"n": 0}
 
@@ -95,7 +95,7 @@ def test_end_to_end_local_corpus():
 
 def test_end_to_end_pointwise_decision_judge():
     __import__("mteb")
-    from mteb_gym import run
+    from retriever_arena import run
 
     with tempfile.TemporaryDirectory() as tmp:
         docs = Path(tmp) / "docs"
@@ -134,7 +134,7 @@ def test_predict_then_run_reuses_the_predictions():
     """One model per call, as a roster is run one model per process; the later run finds the
     prediction files already written and only judges."""
     __import__("mteb")
-    from mteb_gym import predict, run
+    from retriever_arena import predict, run
 
     models = ["mteb/baseline-bm25s", "sentence-transformers/all-MiniLM-L6-v2"]
     with tempfile.TemporaryDirectory() as tmp:
@@ -177,7 +177,7 @@ def test_predict_then_run_reuses_the_predictions():
 
 def test_end_to_end_mteb_task():
     __import__("mteb")
-    from mteb_gym import run
+    from retriever_arena import run
 
     run = partial(run, judging="pairwise")
 
@@ -222,7 +222,7 @@ _TWO = ["mteb/baseline-bm25s", "sentence-transformers/all-MiniLM-L6-v2"]
 
 
 def test_the_generator_writes_and_the_judge_judges(tmp_path):
-    from mteb_gym import run
+    from retriever_arena import run
 
     run = partial(run, judging="pairwise")
 
@@ -244,7 +244,7 @@ def test_the_generator_writes_and_the_judge_judges(tmp_path):
 
 
 def test_pairs_per_query_limits_the_comparisons(tmp_path):
-    from mteb_gym import run
+    from retriever_arena import run
 
     run = partial(run, judging="pairwise")
 
@@ -267,7 +267,7 @@ def test_pairs_per_query_limits_the_comparisons(tmp_path):
 
 
 def test_model_order_does_not_change_what_is_judged(tmp_path):
-    from mteb_gym import run
+    from retriever_arena import run
 
     kw = dict(
         judge=Calls(),
@@ -287,8 +287,8 @@ def test_model_order_does_not_change_what_is_judged(tmp_path):
 
 def test_original_queries_retrieve_and_score_only_the_sample(tmp_path, monkeypatch):
     """The labels baseline and the judge must see the same queries, and only those are retrieved."""
-    from mteb_gym import corpus as corpus_mod
-    from mteb_gym import run
+    from retriever_arena import corpus as corpus_mod
+    from retriever_arena import run
 
     docs = {f"d{i}": f"document {i} about alpha beta" for i in range(20)}
     queries = {f"q{i}": f"alpha question {i}" for i in range(10)}
@@ -313,7 +313,7 @@ def test_original_queries_retrieve_and_score_only_the_sample(tmp_path, monkeypat
 
 
 def test_a_query_with_no_relevant_document_is_not_sampled(tmp_path, monkeypatch):
-    from mteb_gym.run import resolve_queries
+    from retriever_arena.run import resolve_queries
 
     corp = types.SimpleNamespace(
         top_ranked=None,
@@ -330,11 +330,11 @@ def test_a_query_with_no_relevant_document_is_not_sampled(tmp_path, monkeypatch)
 def test_a_rerun_after_a_scoring_change_rewrites_the_record(tmp_path, monkeypatch):
     import sys
 
-    from mteb_gym import run
+    from retriever_arena import run
 
     run = partial(run, judging="pairwise")
 
-    run_module = sys.modules["mteb_gym.run"]  # `mteb_gym.run`, the attribute, is the function
+    run_module = sys.modules["retriever_arena.run"]  # `retriever_arena.run`, the attribute, is the function
 
     kw = dict(
         judge=MockLLM(),
@@ -364,7 +364,7 @@ def test_a_rerun_after_a_scoring_change_rewrites_the_record(tmp_path, monkeypatc
 
 
 def test_the_instruction_reaches_the_pairwise_judge(tmp_path):
-    from mteb_gym import run
+    from retriever_arena import run
 
     judge = Calls()
     run(
@@ -383,7 +383,7 @@ def test_the_instruction_reaches_the_pairwise_judge(tmp_path):
 
 
 def test_a_run_whose_judge_failed_writes_no_record(tmp_path):
-    from mteb_gym import run
+    from retriever_arena import run
 
     class Broken(MockLLM):
         def chat(self, messages, **kw):
@@ -412,7 +412,7 @@ def _prediction_of(record, cache):
 
 
 def test_each_models_no_judge_baseline_is_recorded(tmp_path):
-    from mteb_gym import retrieval, run
+    from retriever_arena import retrieval, run
 
     res = run(
         _docs(tmp_path),
@@ -435,7 +435,7 @@ def test_each_models_no_judge_baseline_is_recorded(tmp_path):
 
 
 def _excluding_corpus(tmp_path):
-    from mteb_gym import corpus as corpus_mod
+    from retriever_arena import corpus as corpus_mod
 
     docs = tmp_path / "docs"
     docs.mkdir()
@@ -457,7 +457,7 @@ def _excluding_corpus(tmp_path):
 def test_a_tasks_excluded_documents_stay_out_of_its_own_queries_results(tmp_path):
     """Scored on `good.txt`: first of what `q` may retrieve, so nDCG@10 is 1. With `copy.txt` in the results it is second, and
     nDCG@10 is 1 / log2(3) = 0.631."""
-    from mteb_gym import retrieval, task
+    from retriever_arena import retrieval, task
 
     corp = _excluding_corpus(tmp_path)
     pred = retrieval.predict(
@@ -475,9 +475,9 @@ def test_a_tasks_excluded_documents_stay_out_of_its_own_queries_results(tmp_path
 
 
 def test_only_a_tasks_own_queries_are_limited_and_their_limit_is_part_of_their_identity(tmp_path):
-    from mteb_gym.queries import Query
-    from mteb_gym.run import resolve_queries
-    from mteb_gym.task import build
+    from retriever_arena.queries import Query
+    from retriever_arena.run import resolve_queries
+    from retriever_arena.task import build
 
     corp = _excluding_corpus(tmp_path)
     only_asked = corp.top_ranked
@@ -499,7 +499,7 @@ def test_loading_a_task_keeps_its_documents_per_query(monkeypatch):
 
     import mteb
 
-    from mteb_gym import corpus as corpus_mod
+    from retriever_arena import corpus as corpus_mod
 
     data = {
         "corpus": [{"id": "a", "title": "", "text": "x"}],
@@ -519,7 +519,7 @@ def test_loading_a_task_keeps_its_documents_per_query(monkeypatch):
 
 
 def test_a_pairwise_run_shows_the_generator_and_the_judge_the_pairwise_limit(tmp_path):
-    from mteb_gym import MockLLM, run
+    from retriever_arena import MockLLM, run
 
     docs = tmp_path / "docs"
     docs.mkdir()
@@ -541,7 +541,7 @@ def test_a_pairwise_run_shows_the_generator_and_the_judge_the_pairwise_limit(tmp
 
 
 def test_the_sentence_reaches_the_generator_and_the_judge(tmp_path):
-    from mteb_gym import run
+    from retriever_arena import run
 
     class Recording(MockLLM):
         def __init__(self):
@@ -584,7 +584,7 @@ def test_the_sentence_reaches_the_generator_and_the_judge(tmp_path):
 
 def test_a_cap_is_part_of_what_a_run_identifies_and_the_embedding_cache_is_not(tmp_path):
     __import__("mteb")
-    from mteb_gym import run
+    from retriever_arena import run
 
     docs = tmp_path / "docs"
     docs.mkdir()
@@ -619,7 +619,7 @@ def test_a_cap_is_part_of_what_a_run_identifies_and_the_embedding_cache_is_not(t
 
 def test_run_and_predict_pass_the_cache_and_the_cap_on_to_retrieval(tmp_path, monkeypatch):
     __import__("mteb")
-    from mteb_gym import predict, retrieval, run
+    from retriever_arena import predict, retrieval, run
 
     docs = tmp_path / "docs"
     docs.mkdir()
@@ -646,7 +646,7 @@ def test_run_and_predict_pass_the_cache_and_the_cap_on_to_retrieval(tmp_path, mo
 
 
 def test_a_decision_model_is_refused_as_a_generator(tmp_path):
-    from mteb_gym import predict, run
+    from retriever_arena import predict, run
 
     class Decides:
         model = "d"
@@ -662,7 +662,7 @@ def test_a_decision_model_is_refused_as_a_generator(tmp_path):
 
 
 def test_a_run_prints_its_judge_and_generator_without_any_logging_set_up(tmp_path, capsys):
-    from mteb_gym import run
+    from retriever_arena import run
 
     docs = tmp_path / "docs"
     docs.mkdir()
@@ -687,8 +687,8 @@ def test_a_record_is_built_again_from_cached_judgments_with_no_server_and_no_dow
     """The final build of a large run: the same record, from the cache, by a judge named the same that is never asked."""
     import httpx2
 
-    from mteb_gym import run
-    from mteb_gym.models.jev_wrapper import JevServer as DecisionModel
+    from retriever_arena import run
+    from retriever_arena.models.jev_wrapper import JevServer as DecisionModel
 
     docs = tmp_path / "docs"
     docs.mkdir()
@@ -712,7 +712,7 @@ def test_a_record_is_built_again_from_cached_judgments_with_no_server_and_no_dow
     def nothing_is_fetched(*a, **k):
         pytest.fail("a cached run fetched something")
 
-    monkeypatch.setattr("mteb_gym.local.hf_hub_download", nothing_is_fetched)
+    monkeypatch.setattr("retriever_arena.local.hf_hub_download", nothing_is_fetched)
     monkeypatch.setattr(httpx2.Client, "send", nothing_is_fetched)
     again = run(docs, judge=DecisionModel("org/jev", url="http://unused/v1", api_key="k"), **kw)
     assert again.record == first.record and again.path == first.path
@@ -720,7 +720,7 @@ def test_a_record_is_built_again_from_cached_judgments_with_no_server_and_no_dow
 
 @pytest.mark.parametrize("judging", ["pointwise", "pairwise"])
 def test_progress_bars_show_each_stage_and_change_nothing(tmp_path, capsys, judging):
-    from mteb_gym import run
+    from retriever_arena import run
 
     docs = tmp_path / "docs"
     docs.mkdir()
@@ -741,7 +741,7 @@ def test_progress_bars_show_each_stage_and_change_nothing(tmp_path, capsys, judg
 
 
 def test_writing_queries_shows_as_queries_are_kept(tmp_path, capsys):
-    from mteb_gym import run
+    from retriever_arena import run
 
     docs = tmp_path / "docs"
     docs.mkdir()
@@ -760,8 +760,8 @@ def test_writing_queries_shows_as_queries_are_kept(tmp_path, capsys):
 
 
 def test_the_progress_setting_is_in_no_identity():
-    from mteb_gym.llm import MockLLM as Mock
-    from mteb_gym.queries import QueryGenerator
+    from retriever_arena.llm import MockLLM as Mock
+    from retriever_arena.queries import QueryGenerator
 
     assert QueryGenerator(Mock(), show_progress_bar=True).params == QueryGenerator(Mock()).params
 
@@ -785,7 +785,7 @@ class _Loading(MockLLM):
 
 @pytest.mark.parametrize("judging", ["pointwise", "pairwise"])
 def test_models_load_before_their_stage_and_only_when_it_has_work(tmp_path, judging):
-    from mteb_gym import run
+    from retriever_arena import run
 
     docs = tmp_path / "docs"
     docs.mkdir()

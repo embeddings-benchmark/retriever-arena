@@ -5,7 +5,7 @@ import pytest
 
 def test_llm_drops_rejected_params():
     """A model that refuses a parameter (400 naming it) still answers."""
-    from mteb_gym.llm import LLM
+    from retriever_arena.llm import LLM
 
     class Refused(Exception):
         status_code = 400
@@ -27,7 +27,7 @@ def test_llm_drops_rejected_params():
     assert llm.chat([{"role": "user", "content": "hi"}]) == "ok"
     assert llm.chat([{"role": "user", "content": "hi"}]) == "ok"
     assert calls == [["max_completion_tokens", "temperature"], ["max_completion_tokens"], [], []]  # learned once
-    from mteb_gym.llm import llm_settings
+    from retriever_arena.llm import llm_settings
 
     assert llm.served_model == "m-2026-01-01"
     assert llm_settings(llm)["refused"] == ["max_completion_tokens", "temperature"]  # configured, but refused
@@ -38,7 +38,7 @@ def _answering_client(create):
 
 
 def test_server_settings_reach_the_endpoint():
-    from mteb_gym.llm import LLM
+    from retriever_arena.llm import LLM
 
     seen = {}
 
@@ -54,7 +54,7 @@ def test_server_settings_reach_the_endpoint():
 
 
 def test_only_a_400_counts_as_a_refused_parameter():
-    from mteb_gym.llm import LLM
+    from retriever_arena.llm import LLM
 
     class ServerError(Exception):
         status_code = 500

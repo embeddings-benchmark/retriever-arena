@@ -35,7 +35,7 @@ def server_url(url: str) -> str:
 
 def server_client(api_key: str | None) -> httpx2.Client:
     # a busy server queues requests, so the timeout is long
-    key = api_key or os.environ.get("MTEB_GYM_API_KEY") or "EMPTY"
+    key = api_key or os.environ.get("RETRIEVER_ARENA_API_KEY") or "EMPTY"
     return httpx2.Client(timeout=600.0, headers={"Authorization": f"Bearer {key}"})
 
 

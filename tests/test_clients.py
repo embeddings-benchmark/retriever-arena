@@ -9,8 +9,8 @@ import huggingface_hub.errors as errors
 import pytest
 import torch
 
-from mteb_gym.llm import LLM, llm_settings
-from mteb_gym.models.jev_wrapper import JevServer as DecisionModel
+from retriever_arena.llm import LLM, llm_settings
+from retriever_arena.models.jev_wrapper import JevServer as DecisionModel
 
 
 def decision_model(handler, **kw):
@@ -27,7 +27,7 @@ HALF = {"false": 0.5, "true": 0.5}
 
 
 def test_decide_retries_server_errors_then_gives_up(monkeypatch):
-    monkeypatch.setattr("mteb_gym.serving.time.sleep", lambda s: None)
+    monkeypatch.setattr("retriever_arena.serving.time.sleep", lambda s: None)
     calls = []
 
     def fails_twice(request):
@@ -55,11 +55,11 @@ def test_decide_does_not_retry_a_client_error():
 
 def test_openai_key_is_not_sent_to_other_endpoints(monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", "secret")
-    monkeypatch.delenv("MTEB_GYM_API_KEY", raising=False)
+    monkeypatch.delenv("RETRIEVER_ARENA_API_KEY", raising=False)
     assert LLM("m", base_url="http://other/v1").client.api_key == "EMPTY"
     assert DecisionModel("m", url="http://other")._http.headers["authorization"] == "Bearer EMPTY"
     assert LLM("m").client.api_key == "secret"
-    monkeypatch.setenv("MTEB_GYM_API_KEY", "mine")
+    monkeypatch.setenv("RETRIEVER_ARENA_API_KEY", "mine")
     assert LLM("m", base_url="http://other/v1").client.api_key == "mine"
     assert DecisionModel("m", url="http://other")._http.headers["authorization"] == "Bearer mine"
     assert DecisionModel("m", url="http://other", api_key="given")._http.headers["authorization"] == "Bearer given"
@@ -71,13 +71,13 @@ def test_the_record_leaves_out_a_private_endpoint():
 
 @pytest.mark.parametrize("status", [408, 429])
 def test_decide_waits_out_a_busy_server(monkeypatch, status):
-    monkeypatch.setattr("mteb_gym.serving.time.sleep", lambda s: None)
+    monkeypatch.setattr("retriever_arena.serving.time.sleep", lambda s: None)
     answers = iter([httpx2.Response(status), httpx2.Response(200, json=EVEN)])
     assert decision_model(lambda r: next(answers)).decide("yesno", "s", "q", ["false", "true"]) == HALF
 
 
 def test_decide_reports_a_reply_that_is_not_json(monkeypatch):
-    monkeypatch.setattr("mteb_gym.serving.time.sleep", lambda s: None)
+    monkeypatch.setattr("retriever_arena.serving.time.sleep", lambda s: None)
     with pytest.raises(RuntimeError, match="not JSON"):
         decision_model(lambda r: httpx2.Response(200, text="<html>")).decide("yesno", "s", "q", ["false", "true"])
 
@@ -96,7 +96,7 @@ def test_an_answer_cut_off_by_the_token_limit_is_empty():
 
 
 def test_a_model_context_error_is_told_apart_from_other_bad_requests():
-    from mteb_gym.llm import InputTooLong
+    from retriever_arena.llm import InputTooLong
 
     too_long = "This model's maximum context length is 32768 tokens. However, your prompt contains more."
     with pytest.raises(InputTooLong):
@@ -106,7 +106,7 @@ def test_a_model_context_error_is_told_apart_from_other_bad_requests():
 
 
 def test_an_llm_context_error_reads_as_too_long():
-    from mteb_gym.llm import InputTooLong
+    from retriever_arena.llm import InputTooLong
 
     class Refused(Exception):
         status_code = 400
@@ -122,7 +122,7 @@ def test_an_llm_context_error_reads_as_too_long():
 
 
 def test_a_name_without_a_url_is_an_api_model_and_makes_no_call(monkeypatch):
-    from mteb_gym.llm import load_model
+    from retriever_arena.llm import load_model
 
     monkeypatch.setattr(httpx2, "post", lambda *a, **k: pytest.fail("no server to ask"))
     assert isinstance(load_model("m", api_key="k"), LLM)
@@ -134,8 +134,8 @@ def test_a_name_without_a_url_is_an_api_model_and_makes_no_call(monkeypatch):
 @pytest.fixture
 def hub(monkeypatch):
     """What Hugging Face holds, and how much GPU memory is free, without either."""
-    import mteb_gym.local as local
-    from mteb_gym import llm
+    import retriever_arena.local as local
+    from retriever_arena import llm
 
     files = {}
     monkeypatch.setattr(llm, "repo_files", files.get)
@@ -149,10 +149,10 @@ JEV = {"judge_config.json", "head.safetensors", "calibration.json", "adapter/ada
 
 
 def test_a_decision_model_on_hugging_face_is_told_by_its_files(hub):
-    from mteb_gym.judge import is_decision_model
-    from mteb_gym.llm import load_model
-    from mteb_gym.local import LocalChatModel
-    from mteb_gym.models.jev_wrapper import LocalDecisionModel
+    from retriever_arena.judge import is_decision_model
+    from retriever_arena.llm import load_model
+    from retriever_arena.local import LocalChatModel
+    from retriever_arena.models.jev_wrapper import LocalDecisionModel
 
     hub["org/judge"], hub["org/merged"] = JEV, {"judge_config.json", "head.safetensors"}
     hub["org/chat"] = {"model.safetensors"}
@@ -163,14 +163,14 @@ def test_a_decision_model_on_hugging_face_is_told_by_its_files(hub):
 
 
 def test_one_name_is_one_model(hub):
-    from mteb_gym.llm import load_model
+    from retriever_arena.llm import load_model
 
     hub["org/chat"] = {"model.safetensors"}
     assert load_model("org/chat") is load_model("org/chat")
 
 
 def test_a_chat_name_with_a_key_goes_to_the_api(monkeypatch, hub):
-    from mteb_gym import llm
+    from retriever_arena import llm
 
     hub["org/chat"] = {"model.safetensors"}
     assert isinstance(llm.load_model("org/chat", api_key="k"), LLM)
@@ -180,7 +180,7 @@ def test_a_chat_name_with_a_key_goes_to_the_api(monkeypatch, hub):
 
 
 def test_a_name_hugging_face_lacks_goes_to_the_api_or_says_what_to_do(monkeypatch, hub):
-    from mteb_gym.llm import load_model
+    from retriever_arena.llm import load_model
 
     with pytest.raises(ValueError, match=r"'gpt-x' was not found on Hugging Face.*OPENAI_API_KEY.*URL"):
         load_model("gpt-x")
@@ -202,7 +202,7 @@ def test_a_name_hugging_face_lacks_goes_to_the_api_or_says_what_to_do(monkeypatc
     ids=lambda e: type(e).__name__,
 )
 def test_a_repo_that_cannot_be_reached_has_no_files(monkeypatch, error):
-    from mteb_gym import local
+    from retriever_arena import local
 
     def missing(*a, **k):
         raise error
@@ -212,7 +212,7 @@ def test_a_repo_that_cannot_be_reached_has_no_files(monkeypatch, error):
 
 
 def test_a_repos_files(monkeypatch):
-    from mteb_gym import local
+    from retriever_arena import local
 
     info = NS(siblings=[NS(rfilename="a.safetensors"), NS(rfilename="README.md")])
     monkeypatch.setattr(local.HfApi, "model_info", lambda self, name, **kw: info)
@@ -266,8 +266,8 @@ def fake_repo(monkeypatch, tmp_path):
     """A repo of a decision model, with transformers and peft standing in. Returns what they were asked."""
     from safetensors.torch import save_file
 
-    from mteb_gym import local
-    from mteb_gym.models import jev_wrapper as jev
+    from retriever_arena import local
+    from retriever_arena.models import jev_wrapper as jev
 
     weight = torch.tensor([[-1.0, 7.0], [math.log(3) - 2, 7.0], [-1.0, 7.0], [math.log(2) - 1, 7.0], [99.0, 7.0]])
     save_file(
@@ -296,7 +296,7 @@ def fake_repo(monkeypatch, tmp_path):
 
 
 def test_a_decision_is_the_softmax_of_its_slots_at_its_temperature(fake_repo):
-    from mteb_gym.models.jev_wrapper import LocalDecisionModel
+    from retriever_arena.models.jev_wrapper import LocalDecisionModel
 
     model = LocalDecisionModel("org/judge")
     # yesno: logits 0 and log 3, halved by the temperature, so sqrt(3) to 1
@@ -315,7 +315,7 @@ def test_a_decision_is_the_softmax_of_its_slots_at_its_temperature(fake_repo):
 
 
 def test_a_decision_model_merges_its_adapter_if_it_has_one(fake_repo):
-    from mteb_gym.models.jev_wrapper import LocalDecisionModel
+    from retriever_arena.models.jev_wrapper import LocalDecisionModel
 
     LocalDecisionModel("org/merged", None, False).decide("yesno", "s", "q", ["false", "true"])
     assert not fake_repo.net.merged
@@ -324,7 +324,7 @@ def test_a_decision_model_merges_its_adapter_if_it_has_one(fake_repo):
 
 
 def test_a_chat_model_turns_reasoning_off_and_returns_only_what_it_wrote(fake_repo):
-    from mteb_gym.local import LocalChatModel
+    from retriever_arena.local import LocalChatModel
 
     model = LocalChatModel("org/chat")
     assert fake_repo.built == []  # nothing is loaded until it is asked something
@@ -337,8 +337,8 @@ def test_a_chat_model_turns_reasoning_off_and_returns_only_what_it_wrote(fake_re
 
 @pytest.mark.parametrize(("gpu", "device"), [(True, "cuda"), (False, "cpu")])
 def test_a_model_loads_whole_onto_one_device_so_running_out_of_memory_raises(monkeypatch, fake_repo, gpu, device):
-    from mteb_gym.local import LocalChatModel
-    from mteb_gym.models.jev_wrapper import LocalDecisionModel
+    from retriever_arena.local import LocalChatModel
+    from retriever_arena.models.jev_wrapper import LocalDecisionModel
 
     monkeypatch.setattr(torch.cuda, "is_available", lambda: gpu)
     for model in (LocalDecisionModel("org/a", None, False), LocalChatModel("org/b")):
@@ -348,13 +348,13 @@ def test_a_model_loads_whole_onto_one_device_so_running_out_of_memory_raises(mon
 
 
 def _ask_decision(name):
-    from mteb_gym.models.jev_wrapper import LocalDecisionModel
+    from retriever_arena.models.jev_wrapper import LocalDecisionModel
 
     return LocalDecisionModel(name, False).decide("yesno", "s", "q", ["false", "true"])
 
 
 def _ask_chat(name):
-    from mteb_gym.local import LocalChatModel
+    from retriever_arena.local import LocalChatModel
 
     return LocalChatModel(name).chat([{"role": "user", "content": "hi"}])
 
@@ -391,16 +391,16 @@ def test_any_other_error_passes_through_untouched(monkeypatch, fake_repo, ask):
 
 
 def test_a_local_judge_has_the_identity_of_the_same_name_served():
-    from mteb_gym.cache import model_id
-    from mteb_gym.local import LocalChatModel
-    from mteb_gym.models.jev_wrapper import LocalDecisionModel
+    from retriever_arena.cache import model_id
+    from retriever_arena.local import LocalChatModel
+    from retriever_arena.models.jev_wrapper import LocalDecisionModel
 
     assert model_id(LocalDecisionModel("org/m")) == model_id(DecisionModel("org/m", url="http://x")) == "org/m"
     assert model_id(LocalChatModel("org/m")) == model_id(LLM("org/m", base_url="http://x", api_key="k")) == "org/m"
 
 
 def test_a_decision_model_with_a_prefix_and_a_softcap_applies_both(fake_repo):
-    from mteb_gym.models.jev_wrapper import LocalDecisionModel
+    from retriever_arena.models.jev_wrapper import LocalDecisionModel
 
     config = {"slots": {"ranges": {"yesno": [0, 2]}}, "softcap": 30.0, "readout": {"prefix_token": 2}}
     (fake_repo.folder / "judge_config.json").write_text(json.dumps(config))
@@ -415,7 +415,7 @@ def test_a_decision_model_with_a_prefix_and_a_softcap_applies_both(fake_repo):
 def server(monkeypatch, hub, tmp_path):
     """A plain vLLM server and the repo's two small files. A completion gives each allowed token -1, except 109 at -2."""
 
-    from mteb_gym import local
+    from retriever_arena import local
 
     bias = [9.0] * 24
     bias[0], bias[1], bias[8], bias[9] = 0.0, 1.0, math.log(2), 0.0
@@ -454,7 +454,7 @@ def server(monkeypatch, hub, tmp_path):
 
 
 def test_a_served_decision_model_fetches_nothing_until_it_is_asked_and_then_once(server):
-    from mteb_gym.llm import load_model
+    from retriever_arena.llm import load_model
 
     model = load_model("org/jev", "http://server/v1", api_key="k")
     assert server.downloads == [] and server.http == []
@@ -466,8 +466,8 @@ def test_a_served_decision_model_fetches_nothing_until_it_is_asked_and_then_once
 
 
 def test_a_decision_repo_on_a_plain_server_follows_the_cards_recipe(server):
-    from mteb_gym.judge import is_decision_model
-    from mteb_gym.llm import load_model
+    from retriever_arena.judge import is_decision_model
+    from retriever_arena.llm import load_model
 
     model = load_model("org/jev", "http://server/v1")
     assert isinstance(model, DecisionModel) and is_decision_model(model)
@@ -499,8 +499,8 @@ def test_a_decision_repo_on_a_plain_server_follows_the_cards_recipe(server):
 
 
 def test_a_served_decision_model_is_identified_by_its_name_alone(server):
-    from mteb_gym.cache import model_id
-    from mteb_gym.llm import llm_settings, load_model
+    from retriever_arena.cache import model_id
+    from retriever_arena.llm import llm_settings, load_model
 
     model = load_model("org/jev", "http://server/v1")
     assert model_id(model) == "org/jev"
@@ -508,7 +508,7 @@ def test_a_served_decision_model_is_identified_by_its_name_alone(server):
 
 
 def test_a_plain_server_without_the_decision_module_says_which_flags_to_add(server):
-    from mteb_gym.llm import load_model
+    from retriever_arena.llm import load_model
 
     server.models = ["base"]
     with pytest.raises(
@@ -519,7 +519,7 @@ def test_a_plain_server_without_the_decision_module_says_which_flags_to_add(serv
 
 
 def test_a_merged_decision_model_is_asked_under_its_own_name(server):
-    from mteb_gym.llm import load_model
+    from retriever_arena.llm import load_model
 
     server.head["merged"] = True
     server.models = ["other"]
@@ -534,7 +534,7 @@ def test_a_merged_decision_model_is_asked_under_its_own_name(server):
 
 
 def test_a_repo_that_names_a_prefix_token_has_the_prefix_in_its_prompt(server):
-    from mteb_gym.llm import load_model
+    from retriever_arena.llm import load_model
 
     server.head["prefix_token"] = 2
     load_model("org/jev", "http://server/v1").decide("yesno", "s", "q", ["false", "true"])
@@ -542,7 +542,7 @@ def test_a_repo_that_names_a_prefix_token_has_the_prefix_in_its_prompt(server):
 
 
 def test_probabilities_the_server_left_out_are_an_error_and_not_a_guess(server):
-    from mteb_gym.llm import load_model
+    from retriever_arena.llm import load_model
 
     server.logprobs = {"token_id:100": -1.0, "token_id:5": -0.5}
     with pytest.raises(
@@ -554,15 +554,15 @@ def test_probabilities_the_server_left_out_are_an_error_and_not_a_guess(server):
 
 @pytest.mark.parametrize("name", ["org/chat", "not/on-the-hub"])
 def test_a_plain_server_with_any_other_name_is_a_chat_model(server, name):
-    from mteb_gym.llm import load_model
+    from retriever_arena.llm import load_model
 
     server.models = ["base"]
     assert isinstance(load_model(name, "http://server/v1"), LLM)
 
 
 def test_a_decision_repo_without_a_head_loads_as_a_decision_model_and_not_a_chat_model(hub):
-    from mteb_gym.llm import load_model
-    from mteb_gym.models.jev_wrapper import LocalDecisionModel
+    from retriever_arena.llm import load_model
+    from retriever_arena.models.jev_wrapper import LocalDecisionModel
 
     hub["org/merged"] = {"judge_config.json", "adapter_vllm/decision_head.json"}
     model = load_model("org/merged")
@@ -570,7 +570,7 @@ def test_a_decision_repo_without_a_head_loads_as_a_decision_model_and_not_a_chat
 
 
 def test_a_decision_in_the_weights_is_read_from_the_next_token(fake_repo, monkeypatch):
-    from mteb_gym.models.jev_wrapper import LocalDecisionModel
+    from retriever_arena.models.jev_wrapper import LocalDecisionModel
 
     config = {"slots": {"ranges": {"yesno": [0, 2], "choice": [2, 5]}}, "verbalizer_ids": [10, 11, 12, 13, 14]}
     (fake_repo.folder / "judge_config.json").write_text(json.dumps(config))
@@ -608,7 +608,7 @@ def test_a_decision_in_the_weights_is_read_from_the_next_token(fake_repo, monkey
     ],
 )
 def test_a_run_says_what_each_name_turned_out_to_be(server, capsys, name, url, said):
-    from mteb_gym.run import _load
+    from retriever_arena.run import _load
 
     _load("judge", name, url)
     assert said in capsys.readouterr().out
@@ -619,7 +619,7 @@ def offline_cache(monkeypatch, tmp_path):
     """No Hub to ask, and a local cache that holds one decision model and one chat model."""
     import huggingface_hub.constants as constants
 
-    from mteb_gym import llm, local
+    from retriever_arena import llm, local
 
     def offline(*a, **k):
         raise errors.OfflineModeIsEnabled("offline")
@@ -640,7 +640,7 @@ def offline_cache(monkeypatch, tmp_path):
 
 
 def test_offline_a_repo_in_the_local_cache_is_read_from_it(server, offline_cache):
-    from mteb_gym.local import repo_files
+    from retriever_arena.local import repo_files
 
     assert repo_files("org/jev") == {"judge_config.json", "adapter_vllm/decision_head.json"}
     assert repo_files("org/chat") == {"config.json"}
@@ -649,8 +649,8 @@ def test_offline_a_repo_in_the_local_cache_is_read_from_it(server, offline_cache
 
 
 def test_offline_a_cached_decision_repo_is_still_a_decision_model(server, offline_cache):
-    from mteb_gym.llm import load_model
-    from mteb_gym.local import LocalChatModel
+    from retriever_arena.llm import load_model
+    from retriever_arena.local import LocalChatModel
 
     assert isinstance(load_model("org/jev", "http://server/v1"), DecisionModel)
     assert isinstance(load_model("org/chat", "http://server/v1"), LLM)
@@ -658,17 +658,17 @@ def test_offline_a_cached_decision_repo_is_still_a_decision_model(server, offlin
 
 
 def test_a_partly_cached_decision_repo_is_never_a_chat_model(hub):
-    from mteb_gym.llm import load_model
+    from retriever_arena.llm import load_model
 
     hub["org/part"] = {"adapter_vllm/decision_head.json", "calibration.json"}
-    from mteb_gym.models.jev_wrapper import LocalDecisionModel
+    from retriever_arena.models.jev_wrapper import LocalDecisionModel
 
     assert isinstance(load_model("org/part", "http://server/v1"), DecisionModel)
     assert isinstance(load_model("org/part"), LocalDecisionModel)
 
 
 def test_a_repo_missing_its_head_without_being_merged_says_so_and_does_not_read_the_next_token(fake_repo):
-    from mteb_gym.models.jev_wrapper import LocalDecisionModel
+    from retriever_arena.models.jev_wrapper import LocalDecisionModel
 
     (fake_repo.folder / "adapter_vllm/decision_head.json").write_text(json.dumps({"bias": [0.0] * 5}))
     with pytest.raises(
@@ -679,7 +679,7 @@ def test_a_repo_missing_its_head_without_being_merged_says_so_and_does_not_read_
 
 
 def test_offline_a_repo_not_in_the_cache_says_so(monkeypatch, offline_cache):
-    from mteb_gym.llm import load_model
+    from retriever_arena.llm import load_model
 
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_BASE_URL", raising=False)
@@ -692,7 +692,7 @@ def test_offline_a_repo_not_in_the_cache_says_so(monkeypatch, offline_cache):
 
 @pytest.mark.parametrize("name", ["JEV-9B", "org/absent"])
 def test_a_name_that_is_no_repo_on_a_server_with_the_decision_module_is_refused(server, name):
-    from mteb_gym.llm import load_model
+    from retriever_arena.llm import load_model
 
     with pytest.raises(ValueError, match=rf"serves a decision model, but '{name}' cannot be read.*repo name"):
         load_model(name, "http://server/v1")
@@ -706,16 +706,16 @@ def test_a_name_that_is_no_repo_on_a_server_with_the_decision_module_is_refused(
     ids=["no route", "not json", "other shape"],
 )
 def test_a_server_that_cannot_list_its_models_is_treated_as_a_chat_server(monkeypatch, reply):
-    from mteb_gym.llm import load_model
+    from retriever_arena.llm import load_model
 
     monkeypatch.setattr(httpx2, "get", lambda url, **kw: reply)
     assert isinstance(load_model("name", "http://server/v1"), LLM)
 
 
 def test_a_decision_model_loaded_here_reads_every_file_at_its_revision(fake_repo, monkeypatch):
-    from mteb_gym import local
-    from mteb_gym.models import get_model_meta
-    from mteb_gym.models.jev_wrapper import LocalDecisionModel
+    from retriever_arena import local
+    from retriever_arena.models import get_model_meta
+    from retriever_arena.models.jev_wrapper import LocalDecisionModel
 
     reads, loads = [], []
     original = local.hf_hub_download
@@ -743,8 +743,8 @@ def test_a_decision_model_loaded_here_reads_every_file_at_its_revision(fake_repo
 def test_a_model_newer_than_transformers_says_to_upgrade_it(monkeypatch, fake_repo, version):
     import transformers
 
-    from mteb_gym.local import LocalChatModel
-    from mteb_gym.models.jev_wrapper import LocalDecisionModel
+    from retriever_arena.local import LocalChatModel
+    from retriever_arena.models.jev_wrapper import LocalDecisionModel
 
     def unknown(name, **kw):
         raise ValueError(
@@ -769,7 +769,7 @@ def test_a_model_newer_than_transformers_says_to_upgrade_it(monkeypatch, fake_re
 def test_another_loading_error_is_not_taken_for_an_old_transformers(monkeypatch, fake_repo):
     import transformers
 
-    from mteb_gym.models.jev_wrapper import LocalDecisionModel
+    from retriever_arena.models.jev_wrapper import LocalDecisionModel
 
     def broken(name, **kw):
         raise ValueError("something else")

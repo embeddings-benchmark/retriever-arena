@@ -41,7 +41,7 @@ def _version(name: str) -> str | None:
 
 
 def git_revision() -> str | None:
-    """The gym's commit when it runs from a git checkout. An installed package has none: the folder above it may be
+    """The arena's commit when it runs from a git checkout. An installed package has none: the folder above it may be
     the user's own repository."""
     root = Path(__file__).resolve().parents[1]
     if not (root / ".git").exists():
@@ -126,8 +126,8 @@ def build_record(
         "corpus_id": corpus.id,
         "dataset": {"path": dataset.get("path"), "revision": dataset.get("revision")},
         "mteb_version": _version("mteb"),
-        "gym_version": _version("mteb-gym"),
-        "gym_revision": git_revision(),
+        "arena_version": _version("retriever-arena"),
+        "arena_revision": git_revision(),
         "evaluation_time": float(evaluation_time),
         "config": experiment,
         "llms": llms,  # what the judge and generator actually ran with; informational, not identity
@@ -244,6 +244,10 @@ class Results:
         return benchmark._create_summary_table(self)
 
 
+# the results repository before the rename; a clone of it in an old cache is moved to the new address
+OLD_RESULTS_REPOSITORY = "https://github.com/embeddings-benchmark/gym-results"
+
+
 def _git(*args: str, cwd: Path) -> str:
     return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True).stdout.strip()
 
@@ -265,7 +269,10 @@ def download_results(
         clone.parent.mkdir(parents=True, exist_ok=True)
         _git("clone", "--quiet", "--depth", "1", results_repo, str(clone), cwd=clone.parent)
         update = revision is not None
-    elif (origin := _git("config", "--get", "remote.origin.url", cwd=clone)) != results_repo:
+    elif (origin := _git("config", "--get", "remote.origin.url", cwd=clone)) == OLD_RESULTS_REPOSITORY != results_repo:
+        _git("remote", "set-url", "origin", results_repo, cwd=clone)
+        update = True
+    elif origin != results_repo:
         raise ValueError(f"{clone} is a clone of {origin}, not {results_repo}")
     else:
         update = download_latest or revision is not None

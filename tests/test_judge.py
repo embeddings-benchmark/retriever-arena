@@ -1,15 +1,15 @@
 import pytest
 
-from mteb_gym import results
-from mteb_gym.judge import PairwiseJudge, PointwiseJudge
-from mteb_gym.llm import MockLLM
-from mteb_gym.queries import Query
-from mteb_gym.retrieval import Ranked
+from retriever_arena import results
+from retriever_arena.judge import PairwiseJudge, PointwiseJudge
+from retriever_arena.llm import MockLLM
+from retriever_arena.queries import Query
+from retriever_arena.retrieval import Ranked
 from tests.helpers import fake_ranked
 
 
 def test_judge():
-    from mteb_gym.judge import _format
+    from retriever_arena.judge import _format
 
     shown = _format(Ranked("q", "query", ["d1", "d2"], ["one two three four five", "short"]), doc_chars=12)
     assert shown.splitlines() == ["  1. one two...", "  2. short"]  # cut at a word boundary and marked, or whole

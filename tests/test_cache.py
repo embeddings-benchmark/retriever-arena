@@ -3,12 +3,12 @@ import tempfile
 import types
 from pathlib import Path
 
-from mteb_gym.cache import grades_key, judge_pair_cached, model_id, verdict_key
-from mteb_gym.judge import PairwiseJudge, PointwiseJudge
-from mteb_gym.llm import MockLLM
-from mteb_gym.queries import Query
-from mteb_gym.retrieval import Ranked
-from mteb_gym.run import pair_subset
+from retriever_arena.cache import grades_key, judge_pair_cached, model_id, verdict_key
+from retriever_arena.judge import PairwiseJudge, PointwiseJudge
+from retriever_arena.llm import MockLLM
+from retriever_arena.queries import Query
+from retriever_arena.retrieval import Ranked
+from retriever_arena.run import pair_subset
 from tests.helpers import Deciding, fake_ranked
 
 
@@ -54,7 +54,7 @@ def test_verdict_cache():
             "the cut-short line is skipped and nothing written after it is lost"
         )
         # the judge's own settings are part of its identity: thinking mode changes the verdicts
-        from mteb_gym.cache import model_id as _model_id
+        from retriever_arena.cache import model_id as _model_id
 
         assert _model_id(MockLLM()) != _model_id(types.SimpleNamespace(model="mock", extra_body={"think": True}))
         # a new revision of one model is a new key: no reuse
@@ -84,8 +84,8 @@ def test_verdict_cache():
 
 
 def test_pointwise_judge_and_grade_cache():
-    from mteb_gym.cache import judge_pool_cached
-    from mteb_gym.judge import is_decision_model
+    from retriever_arena.cache import judge_pool_cached
+    from retriever_arena.judge import is_decision_model
 
     decider = Deciding()
     assert is_decision_model(decider) and not is_decision_model(MockLLM())

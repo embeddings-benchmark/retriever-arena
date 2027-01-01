@@ -1,7 +1,7 @@
-from mteb_gym.judge import judge_system
-from mteb_gym.llm import MockLLM
-from mteb_gym.queries import QueryGenerator
-from mteb_gym.task_instructions import TASK_INSTRUCTIONS
+from retriever_arena.judge import judge_system
+from retriever_arena.llm import MockLLM
+from retriever_arena.queries import QueryGenerator
+from retriever_arena.task_instructions import TASK_INSTRUCTIONS
 
 
 def test_every_instruction_names_a_real_task():

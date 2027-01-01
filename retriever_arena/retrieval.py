@@ -1,4 +1,4 @@
-"""Retrieval is mteb.evaluate on the gym task; the gym only reads mteb's prediction file."""
+"""Retrieval is mteb.evaluate on the arena task; the arena only reads mteb's prediction file."""
 
 from __future__ import annotations
 
@@ -130,7 +130,9 @@ def predict(
             encode_kwargs={"batch_size": batch_size},
             show_progress_bar=False,
         )
-        (Path(temporary) / path.name).replace(path)
+        # newer mteb versions write it under <model>/<revision>/
+        (written,) = (p for p in Path(temporary).rglob("*") if p.name == path.name)
+        written.replace(path)
     gc.collect()
     if torch.cuda.is_available():
         torch.cuda.empty_cache()

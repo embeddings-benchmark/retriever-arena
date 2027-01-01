@@ -1,4 +1,4 @@
-"""MTEB Gym: evaluate embedding models on any corpus, without relevance labels."""
+"""Retriever Arena: evaluate embedding models on any corpus, without relevance labels."""
 
 from importlib.metadata import PackageNotFoundError, version
 
@@ -16,7 +16,7 @@ from .submit import submit
 from .task_instructions import TASK_INSTRUCTIONS
 
 try:
-    __version__ = version("mteb-gym")
+    __version__ = version("retriever-arena")
 except PackageNotFoundError:
     __version__ = "unknown"
 

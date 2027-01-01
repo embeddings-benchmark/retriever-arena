@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from mteb_gym import Result, agreement, load_results
+from retriever_arena import Result, agreement, load_results
 
 
 def test_correlate():
@@ -16,8 +16,8 @@ def test_correlate():
     truth = {f"m{i}": float(i) for i in range(25)}
     top = list(range(15, 25))
     np.random.default_rng(0).shuffle(top)
-    gym = {f"m{i}": float(v) for i, v in zip(range(15, 25), top)} | {f"m{i}": float(i) for i in range(15)}
-    out = agreement.correlate(gym, truth, bootstrap=0)
+    ranking = {f"m{i}": float(v) for i, v in zip(range(15, 25), top)} | {f"m{i}": float(i) for i in range(15)}
+    out = agreement.correlate(ranking, truth, bootstrap=0)
     assert out["spearman_rho"] > 0.85 and abs(out["spearman_top10"]) < 0.6  # strong models shuffled among themselves
     a = np.arange(10, dtype=float)
     assert agreement._tau_ap(a, a) == 1.0 and agreement._tau_ap(-a, a) == -1.0
@@ -70,7 +70,7 @@ def test_official_scores_across_revisions():
         for revision, score in revisions:
             folder = Path(tmp) / "results" / meta.model_name_as_path() / revision
             folder.mkdir(parents=True)
-            (folder / "model_meta.json").write_text(json.dumps({"name": meta.name, "revision": revision}))
+            (folder / "model_meta.json").write_text(json.dumps({**meta.to_dict(), "revision": revision}))
             TaskResult(
                 task_name="NFCorpus",
                 dataset_revision="x",
@@ -91,12 +91,12 @@ def test_official_scores_across_revisions():
 
 
 def test_correlate_against_a_hand_worked_ranking():
-    gym = {"a": 1.0, "b": 2.0, "c": 3.0, "d": 4.0}
+    ranking = {"a": 1.0, "b": 2.0, "c": 3.0, "d": 4.0}
     truth = {"a": 1.0, "b": 2.0, "c": 4.0, "d": 3.0}
-    out = agreement.correlate(gym, truth, bootstrap=0)
+    out = agreement.correlate(ranking, truth, bootstrap=0)
     assert out["spearman_rho"] == pytest.approx(0.8)
     assert out["kendall_tau"] == pytest.approx(4 / 6 - 2 / 6 + 1 / 3)
-    assert out["gym_ranking"] == ["d", "c", "b", "a"] and out["truth_ranking"] == ["c", "d", "b", "a"]
+    assert out["arena_ranking"] == ["d", "c", "b", "a"] and out["truth_ranking"] == ["c", "d", "b", "a"]
 
 
 def test_correlate_interval_follows_the_data():
