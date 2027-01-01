@@ -114,6 +114,25 @@ def test_predictions_on_disk_are_not_computed_again(tmp_path, monkeypatch):
     assert retrieval.predict("m", task, tmp_path) == tmp_path / "t_predictions.json"
 
 
+@pytest.mark.parametrize("folder", ["", "org__model/revision"])  # where older and newer mteb versions write it
+def test_the_prediction_file_is_found_where_mteb_writes_it(tmp_path, monkeypatch, folder):
+    import mteb
+
+    from retriever_arena import retrieval
+
+    def evaluate(*args, prediction_folder, **kwargs):
+        written = Path(prediction_folder) / folder / "docs[v1]_predictions.json"
+        written.parent.mkdir(parents=True, exist_ok=True)
+        written.write_text("{}")
+
+    monkeypatch.setattr(mteb, "get_model", lambda name: None)
+    monkeypatch.setattr(mteb, "evaluate", evaluate)
+    task = types.SimpleNamespace(metadata=types.SimpleNamespace(name="docs[v1]"))
+    path = retrieval.predict("m", task, tmp_path)
+    assert path == tmp_path / "docs[v1]_predictions.json" and path.read_text() == "{}"
+    assert list(tmp_path.iterdir()) == [path]
+
+
 class _Task:
     metadata = types.SimpleNamespace(name="t")
 
@@ -256,5 +275,8 @@ def test_without_a_path_the_results_repository_is_fetched_into_the_cache(tmp_pat
     subprocess.run(["git", "-C", str(work), "branch", "old", "HEAD~1"], check=True)
     subprocess.run(["git", "-C", str(work), "push", "-q", remote, "old"], check=True)
     assert len(load_results(results_repo=remote, revision="old").results) == 1
+    monkeypatch.setattr("retriever_arena.results.OLD_RESULTS_REPOSITORY", remote)
+    subprocess.run(["git", "clone", "-q", "--bare", str(work), str(tmp_path / "renamed.git")], check=True)
+    assert len(load_results(results_repo=str(tmp_path / "renamed.git")).results) == 2  # an old cache follows the rename
     with pytest.raises(ValueError, match="is a clone of"):
         load_results(results_repo=str(tmp_path / "other.git"))

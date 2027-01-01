@@ -244,6 +244,10 @@ class Results:
         return benchmark._create_summary_table(self)
 
 
+# the results repository before the rename; a clone of it in an old cache is moved to the new address
+OLD_RESULTS_REPOSITORY = "https://github.com/embeddings-benchmark/gym-results"
+
+
 def _git(*args: str, cwd: Path) -> str:
     return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True).stdout.strip()
 
@@ -265,7 +269,10 @@ def download_results(
         clone.parent.mkdir(parents=True, exist_ok=True)
         _git("clone", "--quiet", "--depth", "1", results_repo, str(clone), cwd=clone.parent)
         update = revision is not None
-    elif (origin := _git("config", "--get", "remote.origin.url", cwd=clone)) != results_repo:
+    elif (origin := _git("config", "--get", "remote.origin.url", cwd=clone)) == OLD_RESULTS_REPOSITORY != results_repo:
+        _git("remote", "set-url", "origin", results_repo, cwd=clone)
+        update = True
+    elif origin != results_repo:
         raise ValueError(f"{clone} is a clone of {origin}, not {results_repo}")
     else:
         update = download_latest or revision is not None
